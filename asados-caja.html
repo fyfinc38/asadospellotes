@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Caja - Asados El Compadre</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .grid { display: flex; gap: 20px; flex-wrap: wrap; }
+        .menu-section, .pedido-section { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .menu-section { flex: 1.2; min-width: 300px; }
+        .pedido-section { flex: 1; min-width: 320px; }
+        .cierre-section { background: white; border-radius: 20px; padding: 20px; margin-top: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .header-restaurante { text-align: center; margin-bottom: 20px; }
+        .logo-restaurante { font-size: 3em; }
+        .logo-restaurante-img { max-width: 80px; max-height: 80px; object-fit: contain; }
+        .nombre-restaurante { font-size: 1.8em; color: #d35400; margin-top: 5px; }
+        .subtitulo { text-align: center; color: #e67e22; margin-bottom: 20px; font-size: 0.9em; }
+        .buscar-input { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 1em; }
+        .categoria-filtro { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .cat-btn { background: #ecf0f1; border: none; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.8em; }
+        .cat-btn.activo { background: #e67e22; color: white; }
+        .menu-item { background: #f8f9fa; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; transition: all 0.3s; }
+        .menu-item:hover { background: #ffe0b3; transform: scale(1.02); }
+        .item-info { flex: 1; }
+        .item-nombre { font-weight: bold; font-size: 1.1em; color: #333; }
+        .item-categoria { font-size: 0.7em; color: #e67e22; margin-top: 2px; }
+        .item-precio { color: #e67e22; font-weight: bold; font-size: 0.9em; }
+        .btn-agregar { background: #e67e22; color: white; border: none; padding: 8px 20px; border-radius: 25px; cursor: pointer; font-weight: bold; }
+        .btn-agregar:hover { background: #d35400; }
+        .pedido-item { background: #f8f9fa; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+        .pedido-header { display: flex; justify-content: space-between; align-items: center; }
+        .pedido-nombre { font-weight: bold; }
+        .pedido-nota { font-size: 0.7em; color: #e67e22; margin-top: 4px; font-style: italic; }
+        .pedido-precio { color: #e67e22; font-weight: bold; }
+        .btn-eliminar { background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 15px; cursor: pointer; font-size: 0.7em; }
+        .total { background: #2c3e50; color: white; padding: 15px; border-radius: 12px; margin-top: 20px; text-align: center; }
+        .total span { color: #f39c12; font-size: 1.8em; font-weight: bold; }
+        .acciones { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-terminar, .btn-limpiar, .btn-actualizar-menu { flex: 1; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold; border: none; }
+        .btn-terminar { background: #27ae60; color: white; }
+        .btn-limpiar { background: #95a5a6; color: white; }
+        .btn-actualizar-menu { background: #3498db; color: white; width: 100%; margin-bottom: 15px; }
+        .info-cliente { background: #ecf0f1; border-radius: 12px; padding: 15px; margin-bottom: 20px; }
+        .info-cliente input { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; }
+        .vacio { text-align: center; color: #999; padding: 20px; }
+        .cierre-buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .btn-cierre-parcial, .btn-cierre-total { padding: 15px 30px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 1.1em; border: none; flex: 1; min-width: 200px; }
+        .btn-cierre-parcial { background: #2980b9; color: white; }
+        .btn-cierre-total { background: #8e44ad; color: white; }
+        .stats-cierre { background: #ecf0f1; padding: 15px; border-radius: 12px; margin-top: 15px; text-align: center; }
+        .stats-cierre-grid { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .stat-cierre { background: white; padding: 10px 20px; border-radius: 10px; text-align: center; }
+        .metodo-pago { margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-metodo { background: #ecf0f1; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; }
+        .btn-metodo.seleccionado { background: #27ae60; color: white; }
+        .factura-num { text-align: right; font-size: 0.8em; color: #e67e22; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-restaurante">
+            <div class="logo-restaurante" id="logo-restaurante">🍖</div>
+            <div class="nombre-restaurante" id="nombre-restaurante">Asados El Compadre</div>
+            <div class="subtitulo">Punto de Venta</div>
+        </div>
+        
+        <div class="grid">
+            <div class="menu-section">
+                <button class="btn-actualizar-menu" onclick="actualizarMenu()">🔄 Actualizar Menú</button>
+                <input type="text" id="buscador" class="buscar-input" placeholder="🔍 Buscar producto...">
+                <div class="categoria-filtro" id="categoria-filtro"></div>
+                <div id="menu-container"></div>
+            </div>
+            
+            <div class="pedido-section">
+                <div class="factura-num" id="factura-num">Factura #0</div>
+                <div class="info-cliente">
+                    <label>👤 Cliente:</label>
+                    <input type="text" id="nombre-cliente" placeholder="Ej: Don Pedro">
+                    <label style="margin-top:10px; display:block;">🪑 Mesa:</label>
+                    <input type="number" id="mesa-cliente" placeholder="Ej: 3">
+                </div>
+                <div id="pedido-lista"></div>
+                <div class="total">TOTAL: <span id="total-pedido">$0</span></div>
+                <div class="metodo-pago" id="metodo-pago"></div>
+                <div class="acciones">
+                    <button class="btn-terminar" onclick="terminarPedido()">✅ COBRAR</button>
+                    <button class="btn-limpiar" onclick="limpiarPedido()">🗑️ LIMPIAR</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="cierre-section">
+            <h2 style="text-align:center; color:#d35400;">🔒 CIERRE DE CAJA</h2>
+            <div class="cierre-buttons">
+                <button class="btn-cierre-parcial" onclick="cierreParcial()">📅 CIERRE PARCIAL</button>
+                <button class="btn-cierre-total" onclick="cierreTotal()">📊 CIERRE TOTAL</button>
+            </div>
+            <div class="stats-cierre">
+                <h3>📈 Resumen del Día</h3>
+                <div class="stats-cierre-grid">
+                    <div class="stat-cierre">Ventas: <strong id="ventas-hoy-num">0</strong></div>
+                    <div class="stat-cierre">Ingresos: <strong id="ingresos-hoy">$0</strong></div>
+                    <div class="stat-cierre">Propinas: <strong id="propinas-hoy">$0</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        let menu = [];
+        let pedido = [];
+        let filtroCategoria = "Todos";
+        let textoBusqueda = "";
+        let metodoPagoSeleccionado = "Efectivo";
+        let ultimaFactura = 0;
+        
+        const metodosPago = ["Efectivo", "Tarjeta", "Nequi", "Transferencia", "Daviplata"];
+        
+        function cargarConfiguracion() {
+            const guardado = localStorage.getItem('configRestaurante');
+            if(guardado) {
+                const config = JSON.parse(guardado);
+                document.getElementById('nombre-restaurante').innerText = config.nombre || "Asados El Compadre";
+                const logoContainer = document.getElementById('logo-restaurante');
+                if(config.tipoLogo === "imagen" && config.logo && config.logo.startsWith('data:image')) {
+                    logoContainer.innerHTML = `<img src="${config.logo}" class="logo-restaurante-img">`;
+                } else if(config.tipoLogo === "url" && config.logo && config.logo.startsWith('http')) {
+                    logoContainer.innerHTML = `<img src="${config.logo}" class="logo-restaurante-img">`;
+                } else {
+                    logoContainer.innerHTML = config.logo || "🍖";
+                }
+            }
+        }
+        
+        function cargarMenu() {
+            const guardado = localStorage.getItem('menuAsados');
+            if(guardado) menu = JSON.parse(guardado);
+            else menu = [
+                { id:1, nombre:"Punta de anca", precio:15000, categoria:"Carnes" },
+                { id:2, nombre:"Pechuga de pollo", precio:12000, categoria:"Carnes" },
+                { id:3, nombre:"Chorizo", precio:5000, categoria:"Carnes" },
+                { id:4, nombre:"Morcilla", precio:6000, categoria:"Carnes" },
+                { id:5, nombre:"Papas criollas", precio:8000, categoria:"Acompañamientos" },
+                { id:6, nombre:"Ensalada", precio:7000, categoria:"Acompañamientos" },
+                { id:7, nombre:"Cerveza", precio:4000, categoria:"Bebidas" }
+            ];
+        }
+        
+        function obtenerUltimaFactura() {
+            const ventas = localStorage.getItem('ventasAsados');
+            if(ventas) {
+                const ventasArr = JSON.parse(ventas);
+                let max = 0;
+                ventasArr.forEach(v => { if(v.factura > max) max = v.factura; });
+                return max;
+            }
+            return 0;
+        }
+        
+        function actualizarFacturaDisplay() {
+            ultimaFactura = obtenerUltimaFactura();
+            document.getElementById('factura-num').innerText = `Factura #${ultimaFactura + 1}`;
+        }
+        
+        function guardarVenta(venta) {
+            let ventas = localStorage.getItem('ventasAsados');
+            ventas = ventas ? JSON.parse(ventas) : [];
+            ventas.push(venta);
+            localStorage.setItem('ventasAsados', JSON.stringify(ventas));
+        }
+        
+        function obtenerVentas() {
+            const v = localStorage.getItem('ventasAsados');
+            return v ? JSON.parse(v) : [];
+        }
+        
+        function actualizarResumenDia() {
+            const ventas = obtenerVentas();
+            const hoy = new Date().toISOString().split('T')[0];
+            const hoyVentas = ventas.filter(v => v.fecha === hoy);
+            let totalVentas = hoyVentas.length;
+            let ingresos = 0, propinas = 0;
+            hoyVentas.forEach(v => { ingresos += v.total; propinas += v.propina; });
+            document.getElementById('ventas-hoy-num').innerText = totalVentas;
+            document.getElementById('ingresos-hoy').innerText = '$' + ingresos.toLocaleString();
+            document.getElementById('propinas-hoy').innerText = '$' + propinas.toLocaleString();
+        }
+        
+        function actualizarMenu() {
+            cargarMenu();
+            aplicarFiltros();
+            alert("✅ Menú actualizado");
+        }
+        
+        function aplicarFiltros() {
+            let filtrados = menu;
+            if(filtroCategoria !== "Todos") filtrados = filtrados.filter(p => p.categoria === filtroCategoria);
+            if(textoBusqueda) filtrados = filtrados.filter(p => p.nombre.toLowerCase().includes(textoBusqueda.toLowerCase()));
+            mostrarMenu(filtrados);
+        }
+        
+        function mostrarMenu(productos) {
+            const contenedor = document.getElementById('menu-container');
+            contenedor.innerHTML = '';
+            if(!productos.length) return contenedor.innerHTML = '<div class="vacio">No hay productos</div>';
+            productos.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'menu-item';
+                div.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-nombre">${item.nombre}</div>
+                        <div class="item-categoria">${item.categoria}</div>
+                        <div class="item-precio">$${item.precio.toLocaleString()}</div>
+                    </div>
+                    <button class="btn-agregar" onclick="mostrarNotaYAgregar(${item.id})">➕ Agregar</button>
+                `;
+                contenedor.appendChild(div);
+            });
+        }
+        
+        function mostrarNotaYAgregar(id) {
+            let nota = prompt("📝 ¿Alguna nota especial para este producto?\n(Ej: Sin cebolla, Bien cocido, Extra picante)");
+            if(nota === null) nota = "";
+            agregarAlPedido(id, nota);
+        }
+        
+        function agregarAlPedido(id, nota = "") {
+            const producto = menu.find(item => item.id === id);
+            if(!producto) return;
+            const existente = pedido.find(item => item.id === id);
+            if(existente) {
+                existente.cantidad++;
+                if(nota) existente.nota = nota;
+            } else {
+                pedido.push({
+                    id: producto.id,
+                    nombre: producto.nombre,
+                    precio: producto.precio,
+                    cantidad: 1,
+                    nota: nota || ""
+                });
+            }
+            mostrarPedido();
+        }
+        
+        function eliminarDelPedido(id) {
+            const index = pedido.findIndex(item => item.id === id);
+            if(index !== -1) {
+                if(pedido[index].cantidad > 1) pedido[index].cantidad--;
+                else pedido.splice(index, 1);
+            }
+            mostrarPedido();
+        }
+        
+        function mostrarPedido() {
+            const contenedor = document.getElementById('pedido-lista');
+            const totalSpan = document.getElementById('total-pedido');
+            if(!pedido.length) {
+                contenedor.innerHTML = '<div class="vacio">🛒 Pedido vacío</div>';
+                totalSpan.innerText = '$0';
+                return;
+            }
+            contenedor.innerHTML = '';
+            let total = 0;
+            pedido.forEach(item => {
+                const subtotal = item.precio * item.cantidad;
+                total += subtotal;
+                const div = document.createElement('div');
+                div.className = 'pedido-item';
+                div.innerHTML = `
+                    <div class="pedido-header">
+                        <div><span class="pedido-nombre">${item.nombre} x${item.cantidad}</span></div>
+                        <div><span class="pedido-precio">$${subtotal.toLocaleString()}</span>
+                        <button class="btn-eliminar" onclick="eliminarDelPedido(${item.id})">❌</button></div>
+                    </div>
+                    ${item.nota ? `<div class="pedido-nota">📝 ${item.nota}</div>` : ''}
+                `;
+                contenedor.appendChild(div);
+            });
+            totalSpan.innerText = '$' + total.toLocaleString();
+        }
+        
+        function limpiarPedido() {
+            if(confirm("¿Limpiar todo el pedido?")) {
+                pedido = [];
+                document.getElementById('nombre-cliente').value = '';
+                document.getElementById('mesa-cliente').value = '';
+                metodoPagoSeleccionado = "Efectivo";
+                actualizarBotonesMetodo();
+                mostrarPedido();
+            }
+        }
+        
+        function actualizarBotonesMetodo() {
+            const container = document.getElementById('metodo-pago');
+            container.innerHTML = '';
+            metodosPago.forEach(mp => {
+                const btn = document.createElement('button');
+                btn.innerText = mp;
+                btn.className = `btn-metodo ${metodoPagoSeleccionado === mp ? 'seleccionado' : ''}`;
+                btn.onclick = () => { metodoPagoSeleccionado = mp; actualizarBotonesMetodo(); };
+                container.appendChild(btn);
+            });
+        }
+        
+        function terminarPedido() {
+            if(!pedido.length) {
+                alert("❌ No hay productos en el pedido");
+                return;
+            }
+            
+            const nombre = document.getElementById('nombre-cliente').value || "Anónimo";
+            const mesa = document.getElementById('mesa-cliente').value || "Barra";
+            
+            let subtotal = 0;
+            pedido.forEach(item => {
+                subtotal += item.precio * item.cantidad;
+            });
+            
+            let propina = prompt("💵 ¿Cuánto de propina desea dejar?\n(Escriba el valor en pesos o 0)");
+            if(propina === null) propina = "0";
+            propina = parseInt(propina) || 0;
+            
+            let total = subtotal + propina;
+            
+            const config = localStorage.getItem('configRestaurante');
+            let restaurante = { nombre: "Asados El Compadre", logo: "🍖" };
+            if(config) restaurante = JSON.parse(config);
+            
+            let logoMostrar = restaurante.logo || "🍖";
+            if(restaurante.tipoLogo === "imagen" || restaurante.tipoLogo === "url") {
+                logoMostrar = "🖼️";
+            }
+            
+            let ticket = `${logoMostrar} ${restaurante.nombre} ${logoMostrar}\n`;
+            ticket += `Factura #${ultimaFactura + 1}\n`;
+            ticket += `Fecha: ${new Date().toLocaleString()}\n`;
+            ticket += `Cliente: ${nombre} | Mesa: ${mesa}\n`;
+            ticket += `Método de pago: ${metodoPagoSeleccionado}\n`;
+            ticket += `─────────────────\n`;
+            
+            pedido.forEach(item => {
+                ticket += `${item.nombre} x${item.cantidad} = $${(item.precio * item.cantidad).toLocaleString()}\n`;
+                if(item.nota) ticket += `  📝 ${item.nota}\n`;
+            });
+            
+            ticket += `─────────────────\n`;
+            ticket += `Subtotal: $${subtotal.toLocaleString()}\n`;
+            ticket += `Propina: $${propina.toLocaleString()}\n`;
+            ticket += `TOTAL: $${total.toLocaleString()}\n`;
+            ticket += `🔥 ¡Gracias, vuelva pronto! 🔥`;
+            
+            alert(ticket);
+            
+            const venta = {
+                factura: ultimaFactura + 1,
+                fecha: new Date().toISOString().split('T')[0],
+                hora: new Date().toTimeString().split(' ')[0],
+                cliente: nombre,
+                mesa: mesa,
+                metodoPago: metodoPagoSeleccionado,
+                productos: pedido.map(p => ({ nombre: p.nombre, cantidad: p.cantidad, nota: p.nota || "" })),
+                subtotal: subtotal,
+                propina: propina,
+                total: total
+            };
+            
+            guardarVenta(venta);
+            limpiarPedido();
+            actualizarFacturaDisplay();
+            actualizarResumenDia();
+        }
+        
+        function exportarExcel(ventas, nombreArchivo, titulo) {
+            if(!ventas.length) {
+                alert("No hay datos para exportar");
+                return;
+            }
+            
+            const datos = ventas.map(v => ({
+                "Factura #": v.factura,
+                "Fecha": v.fecha.split('-').reverse().join('/'),
+                "Hora": v.hora,
+                "Cliente": v.cliente,
+                "Mesa": v.mesa,
+                "Método Pago": v.metodoPago,
+                "Productos": v.productos.map(p => `${p.nombre} x${p.cantidad}${p.nota ? ` (${p.nota})` : ''}`).join(" | "),
+                "Subtotal": "$" + v.subtotal.toLocaleString(),
+                "Propina": "$" + v.propina.toLocaleString(),
+                "Total": "$" + v.total.toLocaleString()
+            }));
+            
+            const ws = XLSX.utils.json_to_sheet(datos);
+            ws['!cols'] = [{wch:10},{wch:12},{wch:10},{wch:15},{wch:8},{wch:14},{wch:50},{wch:12},{wch:12},{wch:12}];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, titulo);
+            XLSX.writeFile(wb, `${nombreArchivo}.xlsx`);
+            alert(`✅ ${titulo}: ${ventas.length} ventas exportadas`);
+        }
+        
+        function cierreParcial() {
+            const ventas = obtenerVentas();
+            const hoy = new Date().toISOString().split('T')[0];
+            const filtradas = ventas.filter(v => v.fecha === hoy);
+            if(!filtradas.length) {
+                alert("No hay ventas registradas para el día de hoy");
+                return;
+            }
+            exportarExcel(filtradas, `cierre_parcial_${hoy}`, "Cierre Parcial");
+        }
+        
+        function cierreTotal() {
+            const ventas = obtenerVentas();
+            if(!ventas.length) {
+                alert("No hay ventas registradas en el historial");
+                return;
+            }
+            exportarExcel(ventas, `cierre_total_${new Date().toISOString().split('T')[0]}`, "Cierre Total");
+        }
+        
+        function initFiltros() {
+            const categorias = ["Todos", ...new Set(menu.map(p => p.categoria))];
+            const container = document.getElementById('categoria-filtro');
+            container.innerHTML = '';
+            categorias.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.innerText = cat === "Todos" ? "📋 Todos" : cat;
+                btn.className = `cat-btn ${filtroCategoria === cat ? 'activo' : ''}`;
+                btn.onclick = () => { filtroCategoria = cat; aplicarFiltros(); actualizarBotonesCategoria(); };
+                container.appendChild(btn);
+            });
+            document.getElementById('buscador').addEventListener('input', (e) => { textoBusqueda = e.target.value; aplicarFiltros(); });
+        }
+        
+        function actualizarBotonesCategoria() {
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                let texto = btn.innerText;
+                if(texto === "📋 Todos") texto = "Todos";
+                if((filtroCategoria === "Todos" && texto === "Todos") || filtroCategoria === texto) {
+                    btn.classList.add('activo');
+                } else {
+                    btn.classList.remove('activo');
+                }
+            });
+        }
+        
+        cargarConfiguracion();
+        cargarMenu();
+        aplicarFiltros();
+        initFiltros();
+        mostrarPedido();
+        actualizarFacturaDisplay();
+        actualizarResumenDia();
+        actualizarBotonesMetodo();
+    </script>
+</body>
+</html>

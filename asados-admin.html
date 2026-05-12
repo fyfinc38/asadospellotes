@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Administración - Asados El Compadre</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header-admin {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .logo-admin {
+            font-size: 3em;
+        }
+        
+        .logo-admin-img {
+            max-width: 80px;
+            max-height: 80px;
+            object-fit: contain;
+        }
+        
+        .nombre-admin {
+            font-size: 1.8em;
+            color: #d35400;
+            margin-top: 5px;
+        }
+        
+        .grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .admin-card, .reportes-card, .config-card {
+            flex: 1;
+            min-width: 350px;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e67e22;
+            padding-bottom: 10px;
+        }
+        
+        .admin-header h2 {
+            color: #d35400;
+            font-size: 1.3em;
+        }
+        
+        .badge {
+            background: #e67e22;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75em;
+        }
+        
+        .form-agregar {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #e67e22;
+        }
+        
+        .form-agregar h3 {
+            font-size: 1em;
+            color: #d35400;
+            margin-bottom: 15px;
+        }
+        
+        .form-agregar select, .form-agregar input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .form-row > div {
+            flex: 1;
+        }
+        
+        .btn-agregar-plato {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 8px;
+            font-size: 1em;
+        }
+        
+        .btn-agregar-plato:hover { background: #219a52; }
+        
+        .admin-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+        }
+        
+        .admin-item .item-info-actual {
+            font-weight: bold;
+            color: #e67e22;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .admin-item select, .admin-item input {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        
+        .admin-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .btn-guardar-item {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+        }
+        
+        .btn-eliminar-item {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+        }
+        
+        .admin-acciones {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-reset {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+        }
+        
+        .btn-actualizar {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+        }
+        
+        .btn-reporte-total {
+            background: #8e44ad;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn-reporte-parcial {
+            background: #2980b9;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+        
+        .guardado-ok {
+            color: #27ae60;
+            font-size: 0.85em;
+            text-align: center;
+            margin-top: 10px;
+            padding: 8px;
+            background: #d5f5e3;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .info {
+            background: #ecf0f1;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.85em;
+            color: #555;
+        }
+        
+        .stats {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .stats h3 {
+            margin-bottom: 10px;
+            color: #f39c12;
+        }
+        
+        .stats-grid {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            flex: 1;
+            background: #34495e;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #bdc3c7;
+        }
+        
+        .stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #f39c12;
+        }
+        
+        .config-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        
+        .config-item label {
+            display: block;
+            font-weight: bold;
+            color: #d35400;
+            margin-bottom: 8px;
+        }
+        
+        .config-item input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        
+        .logo-preview {
+            text-align: center;
+            padding: 20px;
+            background: #fff3e0;
+            border-radius: 12px;
+            margin-top: 10px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-preview img {
+            max-width: 100px;
+            max-height: 100px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+        
+        .logo-preview span {
+            font-size: 3em;
+        }
+        
+        .btn-guardar-config {
+            background: #e67e22;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn-guardar-config:hover {
+            background: #d35400;
+        }
+        
+        .btn-subir-logo {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        .btn-subir-logo:hover {
+            background: #2980b9;
+        }
+        
+        .tipo-logo {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .tipo-logo-btn {
+            flex: 1;
+            background: #ecf0f1;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .tipo-logo-btn.activo {
+            background: #e67e22;
+            color: white;
+        }
+        
+        .iconos-sugeridos {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .icono-opcion {
+            font-size: 1.8em;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .icono-opcion:hover {
+            background: #e67e22;
+            transform: scale(1.2);
+        }
+        
+        .categoria-tag {
+            display: inline-block;
+            background: #e67e22;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7em;
+        }
+        
+        .factura-num {
+            background: #2c3e50;
+            color: #f39c12;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-admin" id="header-admin">
+            <div class="logo-admin" id="logo-admin">🍖</div>
+            <div class="nombre-admin" id="nombre-admin">ASADOS EL COMPADRE</div>
+            <div class="subtitulo" style="margin-top: 5px;">Panel de Administración</div>
+        </div>
+        
+        <div class="grid">
+            <div class="config-card">
+                <div class="admin-header">
+                    <h2>🏪 Configuración</h2>
+                    <span class="badge">Marca</span>
+                </div>
+                
+                <div class="config-item">
+                    <label>🍽️ Nombre del Restaurante:</label>
+                    <input type="text" id="nombre-restaurante" placeholder="Ej: Asados El Compadre">
+                </div>
+                
+                <div class="config-item">
+                    <label>🎨 Logo:</label>
+                    <div class="tipo-logo">
+                        <button class="tipo-logo-btn activo" onclick="cambiarTipoLogo('emoji')">😊 Emoji</button>
+                        <button class="tipo-logo-btn" onclick="cambiarTipoLogo('imagen')">🖼️ Imagen</button>
+                        <button class="tipo-logo-btn" onclick="cambiarTipoLogo('url')">🔗 URL</button>
+                    </div>
+                    <div id="emoji-section">
+                        <div class="logo-preview"><span id="logo-mostrado">🍖</span></div>
+                        <div class="iconos-sugeridos">
+                            <span class="icono-opcion" onclick="seleccionarIcono('🍖')">🍖</span>
+                            <span class="icono-opcion" onclick="seleccionarIcono('🔥')">🔥</span>
+                            <span class="icono-opcion" onclick="seleccionarIcono('🍗')">🍗</span>
+                            <span class="icono-opcion" onclick="seleccionarIcono('🥩')">🥩</span>
+                            <span class="icono-opcion" onclick="seleccionarIcono('⭐')">⭐</span>
+                        </div>
+                        <input type="text" id="logo-manual" placeholder="O escribe un emoji" maxlength="2" style="margin-top:10px; width:100%; padding:8px;">
+                    </div>
+                    <div id="imagen-section" style="display:none">
+                        <div class="logo-preview">
+                            <img id="logo-imagen-mostrada" style="max-width:100px; display:none">
+                            <span id="logo-imagen-placeholder">🖼️ Sin logo</span>
+                        </div>
+                        <input type="file" id="subir-logo" accept="image/*">
+                        <button class="btn-subir-logo" onclick="subirLogoDesdePC()">📁 Subir imagen</button>
+                    </div>
+                    <div id="url-section" style="display:none">
+                        <div class="logo-preview">
+                            <img id="logo-url-mostrada" style="max-width:100px; display:none">
+                            <span id="logo-url-placeholder">🔗 Sin URL</span>
+                        </div>
+                        <input type="text" id="logo-url" placeholder="https://ejemplo.com/logo.png">
+                        <button class="btn-subir-logo" onclick="cargarLogoDesdeURL()">🌐 Cargar URL</button>
+                    </div>
+                </div>
+                
+                <button class="btn-guardar-config" onclick="guardarConfiguracion()">💾 Guardar Configuración</button>
+                <div class="info">💡 La configuración se aplica en la caja</div>
+            </div>
+            
+            <div class="admin-card">
+                <div class="admin-header">
+                    <h2>📋 Gestión del Menú</h2>
+                    <span class="badge">Productos</span>
+                </div>
+                
+                <div class="form-agregar">
+                    <h3>➕ Agregar nuevo plato</h3>
+                    <input type="text" id="nuevo-plato-nombre" placeholder="Nombre del plato">
+                    <input type="number" id="nuevo-plato-precio" placeholder="Precio">
+                    <select id="nuevo-plato-categoria">
+                        <option value="Carnes">🥩 Carnes</option>
+                        <option value="Acompañamientos">🥔 Acompañamientos</option>
+                        <option value="Bebidas">🍺 Bebidas</option>
+                        <option value="Postres">🍰 Postres</option>
+                    </select>
+                    <button class="btn-agregar-plato" onclick="agregarPlato()">Agregar al menú</button>
+                </div>
+                
+                <div id="admin-lista"></div>
+                
+                <div class="admin-acciones">
+                    <button class="btn-actualizar" onclick="cargarYMostrar()">🔄 Refrescar</button>
+                    <button class="btn-reset" onclick="restaurarOriginal()">📋 Restaurar Original</button>
+                </div>
+                
+                <div id="mensaje-guardado" class="guardado-ok">✓ Cambios guardados</div>
+            </div>
+            
+            <div class="reportes-card">
+                <div class="admin-header">
+                    <h2>📊 Reportes</h2>
+                    <span class="badge">Estadísticas</span>
+                </div>
+                
+                <div class="stats">
+                    <h3>📈 Resumen</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Factura #</div>
+                            <div class="stat-value" id="ultima-factura">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Total Ventas</div>
+                            <div class="stat-value" id="total-ventas-num">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Ingresos</div>
+                            <div class="stat-value" id="total-ingresos">$0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top:20px">
+                    <button class="btn-reporte-parcial" onclick="exportarReporteParcial()">📅 Ventas del Día</button>
+                    <button class="btn-reporte-total" onclick="exportarReporteTotal()">📊 Historial Completo</button>
+                    <button class="btn-reporte-total" style="background:#e67e22; margin-top:10px" onclick="limpiarHistorial()">🗑️ Limpiar Historial</button>
+                </div>
+                
+                <div class="info">💡 Reportes en Excel con todas las mejoras</div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        const menuOriginal = [
+            { id: 1, nombre: "Punta de anca", precio: 15000, categoria: "Carnes" },
+            { id: 2, nombre: "Pechuga de pollo", precio: 12000, categoria: "Carnes" },
+            { id: 3, nombre: "Chorizo", precio: 5000, categoria: "Carnes" },
+            { id: 4, nombre: "Morcilla", precio: 6000, categoria: "Carnes" },
+            { id: 5, nombre: "Papas criollas", precio: 8000, categoria: "Acompañamientos" },
+            { id: 6, nombre: "Ensalada", precio: 7000, categoria: "Acompañamientos" },
+            { id: 7, nombre: "Cerveza", precio: 4000, categoria: "Bebidas" }
+        ];
+        
+        let menu = [];
+        let siguienteId = 8;
+        let tipoLogoActual = "emoji";
+        let configuracion = { nombre: "Asados El Compadre", tipoLogo: "emoji", logo: "🍖" };
+        
+        function actualizarHeaderAdmin() {
+            const logoContainer = document.getElementById('logo-admin');
+            const nombreContainer = document.getElementById('nombre-admin');
+            nombreContainer.innerText = configuracion.nombre || "ASADOS EL COMPADRE";
+            if (configuracion.tipoLogo === "imagen" && configuracion.logo?.startsWith('data:image')) {
+                logoContainer.innerHTML = `<img src="${configuracion.logo}" class="logo-admin-img">`;
+            } else if (configuracion.tipoLogo === "url" && configuracion.logo?.startsWith('http')) {
+                logoContainer.innerHTML = `<img src="${configuracion.logo}" class="logo-admin-img">`;
+            } else {
+                logoContainer.innerHTML = configuracion.logo || "🍖";
+            }
+        }
+        
+        function cambiarTipoLogo(tipo) {
+            tipoLogoActual = tipo;
+            document.getElementById('emoji-section').style.display = tipo === 'emoji' ? 'block' : 'none';
+            document.getElementById('imagen-section').style.display = tipo === 'imagen' ? 'block' : 'none';
+            document.getElementById('url-section').style.display = tipo === 'url' ? 'block' : 'none';
+            document.querySelectorAll('.tipo-logo-btn').forEach((btn,i) => btn.classList.toggle('activo', (tipo==='emoji' && i===0) || (tipo==='imagen' && i===1) || (tipo==='url' && i===2)));
+        }
+        
+        function seleccionarIcono(icono) {
+            document.getElementById('logo-mostrado').innerText = icono;
+            document.getElementById('logo-manual').value = icono;
+        }
+        
+        function subirLogoDesdePC() {
+            const archivo = document.getElementById('subir-logo').files[0];
+            if(!archivo) return alert("Selecciona una imagen");
+            const lector = new FileReader();
+            lector.onload = e => {
+                const imgData = e.target.result;
+                document.getElementById('logo-imagen-mostrada').src = imgData;
+                document.getElementById('logo-imagen-mostrada').style.display = 'block';
+                document.getElementById('logo-imagen-placeholder').style.display = 'none';
+                configuracion.tipoLogo = "imagen";
+                configuracion.logo = imgData;
+                actualizarHeaderAdmin();
+                mostrarNotificacion("Logo cargado");
+            };
+            lector.readAsDataURL(archivo);
+        }
+        
+        function cargarLogoDesdeURL() {
+            const url = document.getElementById('logo-url').value.trim();
+            if(!url) return alert("Ingresa una URL");
+            const img = document.getElementById('logo-url-mostrada');
+            img.onload = () => {
+                img.style.display = 'block';
+                document.getElementById('logo-url-placeholder').style.display = 'none';
+                configuracion.tipoLogo = "url";
+                configuracion.logo = url;
+                actualizarHeaderAdmin();
+                mostrarNotificacion("Logo cargado");
+            };
+            img.onerror = () => alert("Error al cargar la imagen");
+            img.src = url;
+        }
+        
+        function cargarConfiguracion() {
+            const guardado = localStorage.getItem('configRestaurante');
+            if(guardado) configuracion = JSON.parse(guardado);
+            document.getElementById('nombre-restaurante').value = configuracion.nombre;
+            if(configuracion.tipoLogo === "imagen" && configuracion.logo?.startsWith('data:image')) {
+                cambiarTipoLogo('imagen');
+                document.getElementById('logo-imagen-mostrada').src = configuracion.logo;
+                document.getElementById('logo-imagen-mostrada').style.display = 'block';
+                document.getElementById('logo-imagen-placeholder').style.display = 'none';
+            } else if(configuracion.tipoLogo === "url" && configuracion.logo?.startsWith('http')) {
+                cambiarTipoLogo('url');
+                document.getElementById('logo-url-mostrada').src = configuracion.logo;
+                document.getElementById('logo-url-mostrada').style.display = 'block';
+                document.getElementById('logo-url-placeholder').style.display = 'none';
+                document.getElementById('logo-url').value = configuracion.logo;
+            } else {
+                cambiarTipoLogo('emoji');
+                document.getElementById('logo-mostrado').innerText = configuracion.logo || "🍖";
+                document.getElementById('logo-manual').value = configuracion.logo || "🍖";
+            }
+            actualizarHeaderAdmin();
+        }
+        
+        function guardarConfiguracion() {
+            const nuevoNombre = document.getElementById('nombre-restaurante').value.trim();
+            if(nuevoNombre) configuracion.nombre = nuevoNombre;
+            if(tipoLogoActual === "emoji") {
+                configuracion.tipoLogo = "emoji";
+                configuracion.logo = document.getElementById('logo-manual').value.trim() || document.getElementById('logo-mostrado').innerText;
+            } else if(tipoLogoActual === "imagen") {
+                const img = document.getElementById('logo-imagen-mostrada');
+                if(img.src && img.src !== window.location.href) configuracion.logo = img.src;
+                else return alert("Primero sube una imagen");
+            } else if(tipoLogoActual === "url") {
+                const url = document.getElementById('logo-url').value.trim();
+                if(url) configuracion.logo = url;
+                else return alert("Primero carga una URL");
+            }
+            localStorage.setItem('configRestaurante', JSON.stringify(configuracion));
+            actualizarHeaderAdmin();
+            mostrarNotificacion("Configuración guardada");
+        }
+        
+        function guardarMenu() {
+            localStorage.setItem('menuAsados', JSON.stringify(menu));
+            document.getElementById('mensaje-guardado').style.display = 'block';
+            setTimeout(() => document.getElementById('mensaje-guardado').style.display = 'none', 1500);
+        }
+        
+        function cargarMenu() {
+            const guardado = localStorage.getItem('menuAsados');
+            menu = guardado ? JSON.parse(guardado) : JSON.parse(JSON.stringify(menuOriginal));
+            let maxId = 0;
+            menu.forEach(i => { if(i.id > maxId) maxId = i.id; });
+            siguienteId = maxId + 1;
+        }
+        
+        function mostrarAdmin() {
+            const contenedor = document.getElementById('admin-lista');
+            contenedor.innerHTML = '';
+            if(!menu.length) return contenedor.innerHTML = '<div class="admin-item">No hay platos</div>';
+            menu.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'admin-item';
+                div.innerHTML = `
+                    <div class="item-info-actual">
+                        <span>${item.nombre}</span>
+                        <span class="categoria-tag">${item.categoria}</span>
+                    </div>
+                    <input type="text" id="nombre-${item.id}" value="${item.nombre}" placeholder="Nombre">
+                    <input type="number" id="precio-${item.id}" value="${item.precio}" placeholder="Precio">
+                    <select id="categoria-${item.id}">
+                        <option value="Carnes" ${item.categoria==='Carnes' ? 'selected' : ''}>🥩 Carnes</option>
+                        <option value="Acompañamientos" ${item.categoria==='Acompañamientos' ? 'selected' : ''}>🥔 Acompañamientos</option>
+                        <option value="Bebidas" ${item.categoria==='Bebidas' ? 'selected' : ''}>🍺 Bebidas</option>
+                        <option value="Postres" ${item.categoria==='Postres' ? 'selected' : ''}>🍰 Postres</option>
+                    </select>
+                    <div class="admin-buttons">
+                        <button class="btn-guardar-item" onclick="guardarItem(${item.id})">💾 Guardar</button>
+                        <button class="btn-eliminar-item" onclick="eliminarPlato(${item.id})">🗑️ Eliminar</button>
+                    </div>
+                `;
+                contenedor.appendChild(div);
+            });
+        }
+        
+        function guardarItem(id) {
+            const nombre = document.getElementById(`nombre-${id}`).value.trim();
+            const precio = parseInt(document.getElementById(`precio-${id}`).value);
+            const categoria = document.getElementById(`categoria-${id}`).value;
+            if(!nombre || precio<=0) return alert("Datos válidos requeridos");
+            menu = menu.map(i => i.id === id ? {...i, nombre, precio, categoria} : i);
+            guardarMenu();
+            mostrarAdmin();
+            mostrarNotificacion("Guardado");
+        }
+        
+        function eliminarPlato(id) {
+            if(menu.length <= 1) return alert("No puedes eliminar el último plato");
+            if(confirm("¿Eliminar este plato?")) {
+                menu = menu.filter(i => i.id !== id);
+                guardarMenu();
+                mostrarAdmin();
+                mostrarNotificacion("Eliminado");
+            }
+        }
+        
+        function agregarPlato() {
+            const nombre = document.getElementById('nuevo-plato-nombre').value.trim();
+            const precio = parseInt(document.getElementById('nuevo-plato-precio').value);
+            const categoria = document.getElementById('nuevo-plato-categoria').value;
+            if(!nombre || precio<=0) return alert("Nombre y precio válidos");
+            menu.push({ id: siguienteId++, nombre, precio, categoria });
+            guardarMenu();
+            mostrarAdmin();
+            document.getElementById('nuevo-plato-nombre').value = '';
+            document.getElementById('nuevo-plato-precio').value = '';
+            mostrarNotificacion(`"${nombre}" agregado`);
+        }
+        
+        function restaurarOriginal() {
+            if(confirm("¿Restaurar menú original?")) {
+                menu = JSON.parse(JSON.stringify(menuOriginal));
+                siguienteId = 8;
+                guardarMenu();
+                mostrarAdmin();
+                mostrarNotificacion("Menú restaurado");
+            }
+        }
+        
+        function cargarYMostrar() {
+            cargarMenu();
+            mostrarAdmin();
+            actualizarEstadisticas();
+        }
+        
+        function mostrarNotificacion(msg) {
+            const m = document.getElementById('mensaje-guardado');
+            m.textContent = `✓ ${msg}`;
+            m.style.display = 'block';
+            setTimeout(() => { m.style.display = 'none'; m.textContent = "✓ Cambios guardados"; }, 1500);
+        }
+        
+        function obtenerVentas() {
+            const v = localStorage.getItem('ventasAsados');
+            return v ? JSON.parse(v) : [];
+        }
+        
+        function actualizarEstadisticas() {
+            const ventas = obtenerVentas();
+            let ultimaFactura = 0;
+            ventas.forEach(v => { if(v.factura > ultimaFactura) ultimaFactura = v.factura; });
+            document.getElementById('ultima-factura').innerText = ultimaFactura;
+            document.getElementById('total-ventas-num').innerText = ventas.length;
+            let ingresos = 0, propinas = 0;
+            ventas.forEach(v => { ingresos += v.total; propinas += v.propina; });
+            document.getElementById('total-ingresos').innerText = '$' + ingresos.toLocaleString();
+        }
+        
+        function formatearFecha(f) { const p = f.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
+        
+        function exportarExcel(ventas, nombre, titulo) {
+            if(!ventas.length) return alert("No hay datos");
+            const datos = ventas.map(v => ({
+                "Factura #": v.factura,
+                "Fecha": formatearFecha(v.fecha),
+                "Hora": v.hora,
+                "Cliente": v.cliente,
+                "Mesa": v.mesa,
+                "Método Pago": v.metodoPago,
+                "Productos": v.productos.map(p => `${p.nombre} x${p.cantidad}${p.nota ? ` (${p.nota})` : ''}`).join(" | "),
+                "Subtotal": "$" + v.subtotal.toLocaleString(),
+                "Propina": "$" + v.propina.toLocaleString(),
+                "Total": "$" + v.total.toLocaleString()
+            }));
+            const ws = XLSX.utils.json_to_sheet(datos);
+            ws['!cols'] = [{wch:10},{wch:12},{wch:10},{wch:15},{wch:8},{wch:14},{wch:50},{wch:12},{wch:12},{wch:12}];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, titulo);
+            XLSX.writeFile(wb, `${nombre}.xlsx`);
+            alert(`✅ Exportado: ${ventas.length} ventas`);
+        }
+        
+        function exportarReporteParcial() {
+            const ventas = obtenerVentas();
+            const hoy = new Date().toISOString().split('T')[0];
+            const filtradas = ventas.filter(v => v.fecha === hoy);
+            if(!filtradas.length) return alert("No hay ventas hoy");
+            exportarExcel(filtradas, `ventas_${hoy}`, "Ventas del Día");
+        }
+        
+        function exportarReporteTotal() {
+            const ventas = obtenerVentas();
+            if(!ventas.length) return alert("No hay ventas");
+            exportarExcel(ventas, `historial_completo`, "Historial Completo");
+        }
+        
+        function limpiarHistorial() {
+            if(confirm("⚠️ ¿Eliminar TODO el historial?")) {
+                localStorage.removeItem('ventasAsados');
+                actualizarEstadisticas();
+                alert("Historial eliminado");
+            }
+        }
+        
+        cargarConfiguracion();
+        cargarMenu();
+        mostrarAdmin();
+        actualizarEstadisticas();
+    </script>
+</body>
+</html>
